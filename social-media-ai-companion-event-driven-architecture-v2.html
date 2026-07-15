@@ -1,0 +1,393 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Social Media AI — Event-Driven Architecture</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.6;background:#f7f8fa;color:#1f2328}
+.page{max-width:780px;margin:0 auto;padding:32px 20px}
+h2{font-size:15px;font-weight:700;color:#1f2328;margin:28px 0 10px;border-bottom:2px solid #e5e7eb;padding-bottom:5px}
+h3{font-size:13px;font-weight:600;color:#0f62fe;margin-bottom:6px}
+p{color:#57606a;margin-bottom:8px}
+code{background:#f0f4ff;border:1px solid #dbe4ff;border-radius:4px;padding:1px 5px;font-size:12px;font-family:monospace;color:#3730a3}
+
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;margin:2px}
+.b-ibm{background:#0f62fe;color:#fff}.b-new{background:#198038;color:#fff}.b-sse{background:#9333ea;color:#fff}.b-par{background:#f59e0b;color:#fff}
+
+/* Pipeline */
+.pipeline-wrap{background:#111827;border-radius:12px;padding:20px;overflow-x:auto;margin:14px 0}
+.pipeline-inner{display:flex;align-items:flex-start;gap:0;min-width:700px}
+
+.phase-block{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:130px}
+.phase-title{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:4px 10px;border-radius:6px;text-align:center;white-space:nowrap}
+.ph1{background:#0f62fe22;color:#60a5fa;border:1px solid #0f62fe44}
+.ph2{background:#9333ea22;color:#c084fc;border:1px solid #9333ea44}
+.ph3{background:#059669aa;color:#6ee7b7;border:1px solid #059669}
+.ph4{background:#d9770644;color:#fbbf24;border:1px solid #d9770666}
+
+.agent-pill{display:flex;align-items:center;gap:6px;background:#1f2937;border:1px solid #374151;border-radius:8px;padding:6px 10px;font-size:11.5px;color:#e5e7eb;white-space:nowrap;width:120px}
+.agent-icon{font-size:14px}
+.agent-num{font-size:10px;background:#374151;color:#9ca3af;border-radius:4px;padding:0 4px;font-weight:700;margin-left:auto;flex-shrink:0}
+
+.arrow-block{display:flex;align-items:center;padding:0 4px;padding-top:60px}
+.arrow-v{color:#4b5563;font-size:18px;font-weight:bold;text-align:center}
+.arrow-h{color:#4b5563;font-size:20px;line-height:1}
+
+.parallel-badge{font-size:9px;color:#6ee7b7;background:#05966933;border:1px solid #05966955;border-radius:4px;padding:1px 5px;margin-top:2px;text-align:center}
+.sequential-badge{font-size:9px;color:#fbbf24;background:#d9770622;border:1px solid #d9770644;border-radius:4px;padding:1px 5px;margin-top:2px;text-align:center}
+
+/* Cards */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:10px 0}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px}
+.card-blue{border-left:4px solid #0f62fe}.card-green{border-left:4px solid #198038}
+.card-purple{border-left:4px solid #6929c4}.card-orange{border-left:4px solid #f59e0b}
+.card-teal{border-left:4px solid #009d9a}.card-red{border-left:4px solid #da1e28}
+.card-new{background:#f0fdf4;border:1px solid #bbf7d0;border-left:4px solid #16a34a}
+ul{color:#57606a;padding-left:18px}
+ul li{margin-bottom:3px;font-size:13px}
+
+/* SSE flow */
+.sse-flow{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin:10px 0}
+.sse-event{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #f7f8fa}
+.sse-event:last-child{border-bottom:none}
+.sse-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sse-name{font-family:monospace;font-size:12px;color:#6929c4;font-weight:600;min-width:200px}
+.sse-desc{font-size:12px;color:#57606a}
+
+/* Table */
+table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+th{background:#f7f8fa;border:1px solid #e5e7eb;padding:7px 10px;text-align:left;font-weight:600;color:#1f2328}
+td{border:1px solid #e5e7eb;padding:6px 10px;color:#57606a}
+
+/* UI wireframe */
+.wireframe{background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;margin:10px 0}
+.wf-header{background:#0f62fe;padding:10px 14px;color:#fff;font-weight:600;font-size:13px;display:flex;align-items:center;gap:8px}
+.wf-body{padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wf-agent{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:8px;padding:8px 10px;display:flex;align-items:center;gap:8px}
+.wf-status-pending{width:10px;height:10px;border-radius:50%;background:#d1d5db;flex-shrink:0}
+.wf-status-running{width:10px;height:10px;border-radius:50%;background:#0f62fe;flex-shrink:0;animation:none}
+.wf-status-done{width:10px;height:10px;border-radius:50%;background:#16a34a;flex-shrink:0}
+.wf-status-fail{width:10px;height:10px;border-radius:50%;background:#dc2626;flex-shrink:0}
+.wf-label{font-size:12px;font-weight:500;color:#1f2328}
+.wf-sub{font-size:11px;color:#57606a;margin-left:auto}
+.wf-progress{background:#e5e7eb;border-radius:4px;height:4px;margin-top:8px}
+.wf-progress-fill{background:#0f62fe;height:4px;border-radius:4px;width:70%}
+.wf-score{background:#0f62fe;color:#fff;border-radius:8px;padding:10px 14px;text-align:center}
+.wf-score-num{font-size:28px;font-weight:700}
+.wf-score-label{font-size:11px;opacity:0.8}
+.report-section{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:8px;padding:8px 10px;margin-bottom:6px}
+.report-title{font-size:12px;font-weight:600;color:#1f2328;margin-bottom:2px}
+.report-preview{font-size:11px;color:#57606a}
+
+/* KPI row */
+.kpi-row{display:flex;gap:10px;margin:10px 0;flex-wrap:wrap}
+.kpi{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;flex:1;min-width:100px;text-align:center}
+.kpi-num{font-size:22px;font-weight:700;color:#0f62fe}
+.kpi-label{font-size:11px;color:#57606a;margin-top:2px}
+
+footer{border-top:1px solid #e5e7eb;margin-top:40px;padding-top:14px;text-align:center;font-size:11px;color:#57606a}
+</style>
+</head>
+<body>
+<div class="page">
+
+  
+  <div style="background:linear-gradient(135deg,#0f62fe 0%,#6929c4 60%,#059669 100%);border-radius:14px;padding:24px;margin-bottom:28px;color:#fff">
+    <div style="font-size:11px;opacity:0.75;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">Event-Driven · Single-Click Execution · IBM watsonx.ai · Granite Models · IBM Langflow</div>
+    <h1 style="font-size:26px;color:#fff;margin-bottom:6px">🤖 Social Media AI Companion v2</h1>
+    <p style="color:rgba(255,255,255,0.85);font-size:14px;margin:0">One button click triggers 10 autonomous AI agents across 4 parallel execution phases, streaming live status via SSE to the dashboard.</p>
+    <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:6px">
+      <span class="badge b-ibm">IBM watsonx.ai + Granite</span>
+      <span class="badge b-new">10 AI Agents</span>
+      <span class="badge b-sse">SSE Streaming</span>
+      <span class="badge b-par">Parallel Execution</span>
+      <span class="badge" style="background:#0f62fe44;color:#fff;border:1px solid #0f62fe88">IBM Langflow Pipeline</span>
+    </div>
+  </div>
+
+  
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-num">1</div><div class="kpi-label">Button Click</div></div>
+    <div class="kpi"><div class="kpi-num">10</div><div class="kpi-label">AI Agents</div></div>
+    <div class="kpi"><div class="kpi-num">4</div><div class="kpi-label">Exec Phases</div></div>
+    <div class="kpi"><div class="kpi-num">5</div><div class="kpi-label">Agents Run Parallel</div></div>
+    <div class="kpi"><div class="kpi-num">SSE</div><div class="kpi-label">Live Streaming</div></div>
+    <div class="kpi"><div class="kpi-num">10+</div><div class="kpi-label">Report Sections</div></div>
+  </div>
+
+  
+  <h2>⚡ 4-Phase Parallel Execution Pipeline</h2>
+  <div class="pipeline-wrap">
+    <div class="pipeline-inner">
+
+      
+      <div class="phase-block">
+        <div class="phase-title ph1" style="background:#1f2937;color:#9ca3af;border-color:#374151">TRIGGER</div>
+        <div class="agent-pill"><span class="agent-icon">🚀</span><span>Analyze &amp;<br />Execute</span></div>
+        <div class="sequential-badge">user click</div>
+      </div>
+
+      <div class="arrow-block"><span class="arrow-h">→</span></div>
+
+      
+      <div class="phase-block">
+        <div class="phase-title ph1" style="background:#1f2937;color:#9ca3af;border-color:#374151">ORCHESTRATOR</div>
+        <div class="agent-pill"><span class="agent-icon">🧠</span><span>Master<br />Orchestrator</span></div>
+        <div class="sequential-badge">SSE emitter</div>
+      </div>
+
+      <div class="arrow-block"><span class="arrow-h">→</span></div>
+
+      
+      <div class="phase-block">
+        <div class="phase-title ph1">PHASE 1</div>
+        <div class="agent-pill"><span class="agent-icon">📥</span><span>Data<br />Collection</span><span class="agent-num">1</span></div>
+        <div class="sequential-badge">sequential</div>
+      </div>
+
+      <div class="arrow-block"><span class="arrow-h">→</span></div>
+
+      
+      <div class="phase-block">
+        <div class="phase-title ph2">PHASE 2 — PARALLEL</div>
+        <div class="agent-pill"><span class="agent-icon">📈</span><span>Trend Detection</span><span class="agent-num">2</span></div>
+        <div class="agent-pill"><span class="agent-icon">🔍</span><span>Competitor</span><span class="agent-num">3</span></div>
+        <div class="agent-pill"><span class="agent-icon">❤️</span><span>Sentiment</span><span class="agent-num">4</span></div>
+        <div class="agent-pill"><span class="agent-icon">⭐</span><span>Influencer</span><span class="agent-num">5</span></div>
+        <div class="agent-pill"><span class="agent-icon">👥</span><span>Audience</span><span class="agent-num">6</span></div>
+        <div class="parallel-badge">5 agents · parallel</div>
+      </div>
+
+      <div class="arrow-block"><span class="arrow-h">→</span></div>
+
+      
+      <div class="phase-block">
+        <div class="phase-title ph3">PHASE 3 — PARALLEL</div>
+        <div class="agent-pill"><span class="agent-icon">🔮</span><span>Predictive</span><span class="agent-num">7</span></div>
+        <div class="agent-pill"><span class="agent-icon">✍️</span><span>Content Gen</span><span class="agent-num">8</span></div>
+        <div class="agent-pill"><span class="agent-icon">🎯</span><span>Recommend</span><span class="agent-num">9</span></div>
+        <div class="parallel-badge">3 agents · parallel</div>
+      </div>
+
+      <div class="arrow-block"><span class="arrow-h">→</span></div>
+
+      
+      <div class="phase-block">
+        <div class="phase-title ph4">PHASE 4</div>
+        <div class="agent-pill"><span class="agent-icon">📄</span><span>Report Gen</span><span class="agent-num">10</span></div>
+        <div class="sequential-badge">final report</div>
+      </div>
+
+      <div class="arrow-block"><span class="arrow-h">→</span></div>
+
+      
+      <div class="phase-block">
+        <div class="phase-title ph4" style="background:#1f2937;color:#9ca3af;border-color:#374151">OUTPUT</div>
+        <div class="agent-pill"><span class="agent-icon">📊</span><span>Dashboard<br />Auto-Updates</span></div>
+        <div class="sequential-badge">live SSE</div>
+      </div>
+
+    </div>
+  </div>
+
+  
+  <h2>📡 Real-Time SSE Event Stream</h2>
+  <div class="sse-flow">
+    <div class="sse-event"><div class="sse-dot" style="background:#0f62fe"></div><span class="sse-name">orchestration_started</span><span class="sse-desc">Fired immediately — sends agent manifest to UI</span></div>
+    <div class="sse-event"><div class="sse-dot" style="background:#6929c4"></div><span class="sse-name">phase_started</span><span class="sse-desc">Emitted before each of the 4 phases</span></div>
+    <div class="sse-event"><div class="sse-dot" style="background:#f59e0b"></div><span class="sse-name">agent_started</span><span class="sse-desc">UI card turns blue + spinning loader</span></div>
+    <div class="sse-event"><div class="sse-dot" style="background:#16a34a"></div><span class="sse-name">agent_completed</span><span class="sse-desc">UI card turns green · elapsed_ms shown</span></div>
+    <div class="sse-event"><div class="sse-dot" style="background:#dc2626"></div><span class="sse-name">agent_failed</span><span class="sse-desc">UI card turns red · error surfaced inline</span></div>
+    <div class="sse-event"><div class="sse-dot" style="background:#009d9a"></div><span class="sse-name">heartbeat</span><span class="sse-desc">Every 5 events to keep connection alive</span></div>
+    <div class="sse-event"><div class="sse-dot" style="background:#0f62fe"></div><span class="sse-name">orchestration_completed</span><span class="sse-desc">Full results payload · dashboard triggers refresh</span></div>
+    <div class="sse-event"><div class="sse-dot" style="background:#4b5563"></div><span class="sse-name">stream_end</span><span class="sse-desc">EventSource closes gracefully</span></div>
+  </div>
+
+  
+  <h2>🤖 10 Autonomous Agents</h2>
+  <div class="grid2">
+    <div class="card card-blue">
+      <h3>📥 1. Data Collection Agent <span style="font-size:10px;background:#dbeafe;color:#1d4ed8;padding:2px 6px;border-radius:4px;font-weight:normal">Phase 1</span></h3>
+      <ul>
+        <li>Collects posts, comments, hashtags, reactions, shares</li>
+        <li>Runs per-platform collectors concurrently</li>
+        <li>Creates demo accounts for first-run experience</li>
+        <li>Indexes collected posts into ChromaDB for RAG</li>
+        <li>Output: <code>normalized_social_data</code></li>
+      </ul>
+    </div>
+    <div class="card card-orange">
+      <h3>📈 2. Trend Detection Agent <span style="font-size:10px;background:#ffedd5;color:#c2410c;padding:2px 6px;border-radius:4px;font-weight:normal">Phase 2 ‖</span></h3>
+      <ul>
+        <li>Detects viral topics via Granite + ChromaDB</li>
+        <li>Predicts trending hashtags for next 7 days</li>
+        <li>Calculates trend velocity and scores</li>
+        <li>Output injected into Content Generation Agent</li>
+      </ul>
+    </div>
+    <div class="card card-purple">
+      <h3>🔍 3. Competitor Analysis Agent <span style="font-size:10px;background:#ede9fe;color:#6d28d9;padding:2px 6px;border-radius:4px;font-weight:normal">Phase 2 ‖</span></h3>
+      <ul>
+        <li>Head-to-head engagement comparison</li>
+        <li>Content strategy identification</li>
+        <li>AI-powered strategic insights via Granite</li>
+        <li>Benchmarking with verdict: ahead / behind</li>
+      </ul>
+    </div>
+    <div class="card card-red">
+      <h3>❤️ 4. Sentiment Analysis Agent <span style="font-size:10px;background:#ffe4e6;color:#be123c;padding:2px 6px;border-radius:4px;font-weight:normal">Phase 2 ‖</span></h3>
+      <ul>
+        <li>Batch-analyzes 200 comments per run</li>
+        <li>Classifies: Positive / Negative / Neutral / Mixed</li>
+        <li>Extracts customer pain points and emotions</li>
+        <li>Persists sentiment scores back to DB</li>
+      </ul>
+    </div>
+    <div class="card card-new">
+      <h3>⭐ 5. Influencer Discovery Agent <span style="font-size:10px;background:#dcfce7;color:#15803d;padding:2px 6px;border-radius:4px;font-weight:normal">NEW · Phase 2 ‖</span></h3>
+      <ul>
+        <li>Discovers influencers by niche and platform</li>
+        <li>Composite score: 35% engagement + 30% relevance + 20% audience + 15% reach</li>
+        <li>Tiers: nano / micro / mid / macro</li>
+        <li>Recommends 3 collaboration types per influencer</li>
+      </ul>
+    </div>
+    <div class="card card-new">
+      <h3>👥 6. Audience Insights Agent <span style="font-size:10px;background:#dcfce7;color:#15803d;padding:2px 6px;border-radius:4px;font-weight:normal">NEW · Phase 2 ‖</span></h3>
+      <ul>
+        <li>Computes peak posting hours from engagement data</li>
+        <li>Analyzes demographics per platform</li>
+        <li>Builds 4 audience segments (Power, Silent, Advocates, Casual)</li>
+        <li>7 audience-specific strategies generated</li>
+      </ul>
+    </div>
+    <div class="card card-new">
+      <h3>🔮 7. Predictive Analytics Agent <span style="font-size:10px;background:#dcfce7;color:#15803d;padding:2px 6px;border-radius:4px;font-weight:normal">NEW · Phase 3 ‖</span></h3>
+      <ul>
+        <li>30-day engagement forecast with confidence intervals</li>
+        <li>7-day hashtag performance prediction</li>
+        <li>Campaign reach and virality estimation</li>
+        <li>Computes Social Health Score (0–100, grade A–D)</li>
+        <li>Persists predictions to DB with confidence scores</li>
+      </ul>
+    </div>
+    <div class="card card-green">
+      <h3>✍️ 8. Content Generation Agent <span style="font-size:10px;background:#dcfce7;color:#15803d;padding:2px 6px;border-radius:4px;font-weight:normal">Phase 3 ‖</span></h3>
+      <ul>
+        <li>Granite-powered posts for all 4 platforms</li>
+        <li>Injects trending hashtags from Trend Agent</li>
+        <li>Generates: post, caption, hashtags, CTA, emojis, best_time</li>
+        <li>Accepts text, voice transcript, image description</li>
+      </ul>
+    </div>
+    <div class="card card-teal" style="grid-column:span 2">
+      <h3>🎯 9. Recommendation Agent  <span style="background:#ccfbf1;color:#0f766e;font-size:10px;padding:2px 6px;border-radius:4px;font-weight:normal">Phase 3 ‖</span>     📄 10. Report Generation Agent  <span style="background:#fef9c3;color:#854d0e;font-size:10px;padding:2px 6px;border-radius:4px;font-weight:normal">NEW · Phase 4</span></h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px">
+        <ul>
+          <li>Data-driven: best time, platform, hashtags, content type</li>
+          <li>Posting frequency recommendation</li>
+          <li>Growth opportunity identification</li>
+          <li>Persists all recommendations to PostgreSQL</li>
+        </ul>
+        <ul>
+          <li>Compiles outputs from all 9 upstream agents</li>
+          <li>11-section Social Media Health Report</li>
+          <li>Downloadable JSON (PDF/Excel hooks included)</li>
+          <li>Includes Health Score, Sentiment, Forecast, Influencers, Content, Recs</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  
+  <h2>🖥️ "Analyze &amp; Execute" UI — Live Progress Board</h2>
+  <div class="wireframe">
+    <div class="wf-header">
+      <span>🤖</span> Autonomous Execution In Progress  · 
+      <span style="font-size:12px;opacity:.8">7 / 10 completed</span>
+      <div style="flex:1"></div>
+      <span style="font-size:12px;background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:4px">Phase 3 — Generation &amp; Prediction</span>
+    </div>
+    <div style="padding:10px 14px 2px">
+      <div style="background:#e5e7eb;border-radius:4px;height:6px;margin-bottom:12px">
+        <div style="background:#0f62fe;height:6px;border-radius:4px;width:70%;transition:width .3s"></div>
+      </div>
+    </div>
+    <div class="wf-body">
+      <div class="wf-agent"><span class="wf-status-done"></span><span class="wf-label">📥 Data Collection</span><span class="wf-sub" style="color:#16a34a">842ms</span></div>
+      <div class="wf-agent"><span class="wf-status-done"></span><span class="wf-label">📈 Trend Detection</span><span class="wf-sub" style="color:#16a34a">1.2s</span></div>
+      <div class="wf-agent"><span class="wf-status-done"></span><span class="wf-label">🔍 Competitor Analysis</span><span class="wf-sub" style="color:#16a34a">1.8s</span></div>
+      <div class="wf-agent"><span class="wf-status-done"></span><span class="wf-label">❤️ Sentiment Analysis</span><span class="wf-sub" style="color:#16a34a">0.9s</span></div>
+      <div class="wf-agent"><span class="wf-status-done"></span><span class="wf-label">⭐ Influencer Discovery</span><span class="wf-sub" style="color:#16a34a">0.6s</span></div>
+      <div class="wf-agent"><span class="wf-status-done"></span><span class="wf-label">👥 Audience Insights</span><span class="wf-sub" style="color:#16a34a">0.7s</span></div>
+      <div class="wf-agent" style="border-color:#0f62fe;background:#eff6ff"><span class="wf-status-running"></span><span class="wf-label" style="color:#0f62fe">🔮 Predictive Analytics</span><span class="wf-sub" style="color:#0f62fe">running…</span></div>
+      <div class="wf-agent" style="border-color:#0f62fe;background:#eff6ff"><span class="wf-status-running"></span><span class="wf-label" style="color:#0f62fe">✍️ Content Generation</span><span class="wf-sub" style="color:#0f62fe">running…</span></div>
+      <div class="wf-agent" style="border-color:#0f62fe;background:#eff6ff"><span class="wf-status-running"></span><span class="wf-label" style="color:#0f62fe">🎯 Recommendations</span><span class="wf-sub" style="color:#0f62fe">running…</span></div>
+      <div class="wf-agent"><span class="wf-status-pending"></span><span class="wf-label">📄 Report Generation</span><span class="wf-sub">pending</span></div>
+    </div>
+    <div style="padding:10px 14px">
+      <p style="font-size:11px;color:#57606a">🔵 Running    ✅ Completed    ⚪ Pending    ❌ Failed</p>
+    </div>
+  </div>
+
+  
+  <h2>📄 Social Media Health Report — 11 Sections</h2>
+  <div class="grid2">
+    <div>
+      <div class="report-section"><div class="report-title">📊 Social Health Score</div><div class="report-preview">0–100 score with grade A–D + breakdown by component</div></div>
+      <div class="report-section"><div class="report-title">📈 Engagement Summary</div><div class="report-preview">Posts analyzed, avg engagement, reach, impressions, trend direction</div></div>
+      <div class="report-section"><div class="report-title">❤️ Sentiment Analysis</div><div class="report-preview">Distribution pie, pain points, emotions, insights</div></div>
+      <div class="report-section"><div class="report-title">🔍 Competitor Comparison</div><div class="report-preview">Head-to-head metrics, AI strategic insights, verdict</div></div>
+      <div class="report-section"><div class="report-title">#️⃣ Trending Hashtags</div><div class="report-preview">Current + predicted + campaign-recommended hashtags</div></div>
+    </div>
+    <div>
+      <div class="report-section"><div class="report-title">⭐ Influencer Recommendations</div><div class="report-preview">Ranked list, tier breakdown, collaboration opportunities</div></div>
+      <div class="report-section"><div class="report-title">✍️ AI-Generated Content</div><div class="report-preview">Ready-to-post content for all platforms via Granite</div></div>
+      <div class="report-section"><div class="report-title">🔮 Campaign Performance Forecast</div><div class="report-preview">Projected reach, impressions, virality, follower growth</div></div>
+      <div class="report-section"><div class="report-title">🎯 Actionable Recommendations</div><div class="report-preview">Prioritized actions with confidence scores from all agents</div></div>
+      <div class="report-section"><div class="report-title">👥 Audience Insights</div><div class="report-preview">Demographics, segments, peak hours, content preferences</div></div>
+    </div>
+  </div>
+
+  
+  <h2>🔌 New Orchestration API Endpoints</h2>
+  <table>
+    <tr><th>Method</th><th>Endpoint</th><th>Description</th></tr>
+    <tr><td><code>POST</code></td><td><code>/api/v1/orchestrate/execute</code></td><td>One-shot JSON execution — full results returned on completion</td></tr>
+    <tr><td><code>POST</code></td><td><code>/api/v1/orchestrate/execute/stream</code></td><td><strong>SSE stream</strong> — real-time per-agent events + final results</td></tr>
+    <tr><td><code>GET</code></td><td><code>/api/v1/orchestrate/agents</code></td><td>Agent manifest: all 10 agents with phases and descriptions</td></tr>
+  </table>
+
+  
+  <h2>📥 Single-Click Input Form</h2>
+  <div class="grid3">
+    <div class="card card-blue"><h3>Required</h3><ul><li>Brand Name</li><li>Platforms to analyze</li></ul></div>
+    <div class="card card-green"><h3>Optional</h3><ul><li>Campaign Goal</li><li>Competitor names</li><li>Brand niche</li></ul></div>
+    <div class="card card-purple"><h3>Multimodal</h3><ul><li>Text prompt</li><li>Voice transcript</li><li>Image description</li></ul></div>
+  </div>
+
+  
+  <h2>📁 New Files Added</h2>
+  <table>
+    <tr><th>File</th><th>Purpose</th></tr>
+    <tr><td><code>agents/master_orchestrator.py</code></td><td>Phased execution engine, SSE async generator, 4-phase coordination</td></tr>
+    <tr><td><code>agents/data_collection_agent.py</code></td><td>Multi-platform data ingestion with concurrent platform collectors</td></tr>
+    <tr><td><code>agents/influencer_discovery_agent.py</code></td><td>Influencer ranking with composite scoring algorithm</td></tr>
+    <tr><td><code>agents/audience_insights_agent.py</code></td><td>Demographics, peak hours, content preferences, 4 audience segments</td></tr>
+    <tr><td><code>agents/predictive_analytics_agent.py</code></td><td>30-day engagement forecast, health score, virality prediction</td></tr>
+    <tr><td><code>agents/report_generation_agent.py</code></td><td>11-section report compiler from all agent outputs</td></tr>
+    <tr><td><code>api/routes/orchestrate.py</code></td><td>POST /execute · POST /execute/stream (SSE) · GET /agents</td></tr>
+    <tr><td><code>frontend/src/pages/AnalyzeExecute.tsx</code></td><td>Single-click UI: form → live agent board → health score → report</td></tr>
+    <tr><td><code>workflows/langflow_10agent_pipeline.json</code></td><td>Updated 10-agent Langflow workflow with parallel phases + SSE node</td></tr>
+  </table>
+
+<footer>
+  <p>Agentic AI Social Media Companion v2 · Event-Driven · 10 Autonomous Agents · IBM watsonx.ai · IBM Granite Models · IBM Langflow</p>
+  <p style="margin-top:4px">Made with IBM Bob</p>
+</footer>
+</div>
+</body>
+</html>
